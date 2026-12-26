@@ -24,7 +24,7 @@ jobs:
       - name: Setup Android SDK packages
         run: |
           SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
+          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$SDK_DIR/build-tools/34.0.0:$PATH"
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
@@ -42,6 +42,29 @@ jobs:
               gradle assembleDebug
             fi
           fi
+
+      - name: Verify and Sign APK if needed
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          BUILD_TOOLS="$SDK_DIR/build-tools/34.0.0"
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          ls -lh "$APK"
+
+          if ! "$BUILD_TOOLS/apksigner" verify --verbose "$APK" >/dev/null 2>&1; then
+            echo "APK not signed or invalid signature, signing with debug keystore..."
+            KS="$RUNNER_TEMP/debug.keystore"
+            keytool -genkeypair -v -keystore "$KS" -storepass android -alias androiddebugkey \
+              -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Arkan Debug,O=Arkan,C=YE"
+
+            ALIGNED="$RUNNER_TEMP/aligned.apk"
+            "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$ALIGNED"
+            "$BUILD_TOOLS/apksigner" sign --ks "$KS" --ks-pass pass:android \
+              --ks-key-alias androiddebugkey --key-pass pass:android \
+              --out "$APK" "$ALIGNED"
+          fi
+
+          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
