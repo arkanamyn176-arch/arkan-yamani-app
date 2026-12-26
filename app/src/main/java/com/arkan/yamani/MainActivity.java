@@ -1,33 +1,38 @@
 package com.arkan.yamani;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
 
 public class MainActivity extends Activity {
+    private WebView webView;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        WebView webView = findViewById(R.id.webView);
+        webView = findViewById(R.id.webview);
+        if (webView == null) {
+            webView = new WebView(this);
+            setContentView(webView);
+        }
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
         webView.setWebViewClient(new WebViewClient());
-        WebSettings ws = webView.getSettings();
-        ws.setJavaScriptEnabled(true);
-        ws.setDomStorageEnabled(true);
         webView.loadUrl("http://127.0.0.1:8080");
+    }
 
-        Button btnRefresh = findViewById(R.id.btnRefresh);
-        btnRefresh.setOnClickListener(v -> webView.reload());
-
-        Button btnTermux = findViewById(R.id.btnTermux);
-        btnTermux.setOnClickListener(v -> {
-            Intent launch = getPackageManager().getLaunchIntentForPackage("com.termux");
-            if (launch != null) startActivity(launch);
-        });
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
     }
 }
