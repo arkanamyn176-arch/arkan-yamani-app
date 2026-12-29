@@ -1,0 +1,5 @@
+[33m662abe3[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m feat(arkan-time): wire MainActivity to 2.0 screens
+[33m3fa79a1[m feat(arkan-time): apply 2.0 UI and MainActivity wiring
+[33mdb75295[m feat: create Arkan Time (أركان تايم) Kotlin + Jetpack Compose video editor
+[33m4c7d2fb[m add app icon from avatar
+[33mcb459eb[m edge-to-edge and no-actionbar MainActivity
