@@ -28,13 +28,13 @@ fun HomeScreen(
     onDeleteProject: (ProjectItem) -> Unit
 ) {
     val quickTools = listOf(
-        "AutoCut" to "قص ذكي محلي",
+        "AutoCut" to "AutoCut",
         "Beauty" to "التنميق",
         "Captions" to "الشرح التلقائي",
         "PhotoEditor" to "محرر الصور",
         "Covers" to "أداة إنشاء الأغلفة",
-        "DesktopLayout" to "تعديل لسطح المكتب",
-        "RemoveBg" to "إزالة الخلفية (محلي)",
+        "Desktop" to "أداة تعديل لسطح المكتب",
+        "RemoveBg" to "إزالة الخلفية",
         "AllTools" to "كل الأدوات"
     )
 
@@ -43,9 +43,9 @@ fun HomeScreen(
             TopAppBar(
                 title = { Text("أركان تايم") },
                 actions = {
-                    IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, "الإعدادات") }
-                    IconButton(onClick = onOpenInfo) { Icon(Icons.Default.Notifications, "الإشعارات") }
-                    IconButton(onClick = onOpenAbout) { Icon(Icons.Default.AccountCircle, "حول") }
+                    IconButton(onClick = onOpenSettings) { Icon(Icons.Default.Settings, null) }
+                    IconButton(onClick = onOpenInfo) { Icon(Icons.Default.Notifications, null) }
+                    IconButton(onClick = onOpenAbout) { Icon(Icons.Default.AccountCircle, null) }
                 }
             )
         }
@@ -59,7 +59,6 @@ fun HomeScreen(
                     Card(onClick = onNewVideo, modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(16.dp)) {
                             Text("فيديو جديد", style = MaterialTheme.typography.titleMedium)
-                            Text("مجاني • بدون اشتراك", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                     Card(onClick = onPhotoEdit, modifier = Modifier.weight(1f)) {
@@ -70,12 +69,11 @@ fun HomeScreen(
                     }
                 }
             }
-
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    quickTools.chunked(4).forEach { rowItems ->
+                    quickTools.chunked(4).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            rowItems.forEach { (key, label) ->
+                            row.forEach { (key, label) ->
                                 OutlinedCard(
                                     onClick = { if (key == "AllTools") onOpenAllTools() else onQuickTool(key) },
                                     modifier = Modifier.weight(1f)
@@ -87,27 +85,16 @@ fun HomeScreen(
                     }
                 }
             }
-
-            item { Text("المشاريع", style = MaterialTheme.typography.titleMedium) }
-
             items(projects, key = { it.id }) { proj ->
                 var menuOpen by remember { mutableStateOf(false) }
                 Card(onClick = { onOpenProject(proj) }, modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.weight(1f)) {
                             Text("${proj.code} • ${proj.title}", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                "${proj.dateLabel} • ${proj.durationLabel} • ${proj.sizeLabel}",
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                            Text("${proj.dateLabel} • ${proj.durationLabel} • ${proj.sizeLabel}", style = MaterialTheme.typography.bodySmall)
                         }
                         Box {
-                            IconButton(onClick = { menuOpen = true }) {
-                                Icon(Icons.Default.MoreVert, "خيارات")
-                            }
+                            IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, null) }
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                                 DropdownMenuItem(text = { Text("إعادة تسمية") }, onClick = {
                                     menuOpen = false

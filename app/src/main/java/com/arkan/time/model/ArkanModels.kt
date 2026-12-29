@@ -13,6 +13,8 @@ data class ProjectItem(
     val thumbnailUri: String? = null
 )
 
+enum class TrackType { VIDEO, AUDIO, TEXT, OVERLAY }
+
 data class TimelineClip(
     val id: String,
     val label: String,
@@ -21,8 +23,6 @@ data class TimelineClip(
     val durationMs: Long,
     val muted: Boolean = false
 )
-
-enum class TrackType { VIDEO, AUDIO, TEXT, OVERLAY }
 
 data class ExportConfig(
     val resolution: String = "1080p",

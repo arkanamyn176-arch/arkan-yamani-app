@@ -13,37 +13,30 @@ fun AllToolsScreen(
     onNewProject: () -> Unit
 ) {
     val sections = listOf(
-        "الإجراءات السريعة" to listOf("الكاميرا", "الملقن", "الشروحات", "التنميق", "التسجيل", "المجمعة", "التقاط إطار", "تعديل سطح المكتب"),
-        "الأدوات المدعومة بالذكاء الاصطناعي (محلي/تجريبي)" to listOf("إزالة الخلفية", "AutoCut", "تحسين الصوت"),
-        "تعديل الصور" to listOf("قص الصور", "فلاتر الصور", "إطارات"),
-        "الأدوات التسويقية" to listOf("أغلفة", "قوالب نصية")
+        "الإجراءات السريعة" to listOf("Camera", "Teleprompter", "Captions", "Retouch", "Record", "Collage", "Frame Capture", "Desktop Edit"),
+        "الأدوات المدعومة بالذكاء الاصطناعي" to listOf("إزالة الخلفية (محلي/تجريبي)", "AutoCut (محلي/تجريبي)"),
+        "تعديل الصور" to listOf("قص الصور", "فلاتر الصور"),
+        "الأدوات التسويقية" to listOf("أغلفة", "قوالب")
     )
-
     Scaffold(
         bottomBar = {
-            Button(
-                onClick = onNewProject,
-                modifier = Modifier.fillMaxWidth().padding(16.dp)
-            ) { Text("+ مشروع جديد") }
+            Button(onClick = onNewProject, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                Text("+ مشروع جديد")
+            }
         }
     ) { pad ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(pad).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            sections.forEach { (title, items) ->
+        LazyColumn(Modifier.fillMaxSize().padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            sections.forEach { (title, list) ->
                 item {
                     Text(title, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(6.dp))
-                    items.chunked(2).forEach { pair ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            pair.forEach { tool ->
-                                OutlinedCard(onClick = { onSelectTool(tool) }, modifier = Modifier.weight(1f)) {
-                                    Text(tool, modifier = Modifier.padding(12.dp))
+                    list.chunked(2).forEach { pair ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                            pair.forEach { item ->
+                                OutlinedCard(onClick = { onSelectTool(item) }, modifier = Modifier.weight(1f)) {
+                                    Text(item, modifier = Modifier.padding(12.dp))
                                 }
                             }
                         }
-                        Spacer(Modifier.height(6.dp))
                     }
                 }
             }

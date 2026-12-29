@@ -17,7 +17,7 @@ fun SettingsScreen(
     onClearCache: () -> Unit,
     onOpenNotices: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("الإعدادات", style = MaterialTheme.typography.titleLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(languageCode == "ar", { onToggleLanguage("ar") }, label = { Text("العربية") })
@@ -27,9 +27,9 @@ fun SettingsScreen(
             Text("النهاية الافتراضية")
             Switch(checked = defaultEndingEnabled, onCheckedChange = onToggleDefaultEnding)
         }
-        Text("حجم الكاش: $cacheSizeLabel")
+        Text("الكاش: $cacheSizeLabel")
         OutlinedButton(onClick = onClearCache) { Text("مسح الكاش") }
         OutlinedButton(onClick = onOpenNotices) { Text("إشعارات المصادر المفتوحة") }
-        Text("الإصدار: $versionName", style = MaterialTheme.typography.bodySmall)
+        Text(versionName)
     }
 }
