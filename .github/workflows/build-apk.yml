@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Arkan Time APK
 
 on:
   push:
@@ -8,8 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
@@ -21,43 +22,27 @@ jobs:
       - name: Setup Android SDK packages
         run: |
           SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$SDK_DIR/build-tools/34.0.0:$PATH"
+          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Generate Gradle Wrapper & Build Debug APK
-        run: |
-          if [ ! -f "gradle/wrapper/gradle-wrapper.jar" ]; then
-            gradle --no-daemon wrapper --gradle-version 8.9 --distribution-type bin
-          fi
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
 
-      - name: Sign APK with apksigner
+      - name: Build Debug APK
+        run: gradle --no-daemon :app:assembleDebug --stacktrace
+
+      - name: Verify APK output
         run: |
-          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          BUILD_TOOLS="$SDK_DIR/build-tools/34.0.0"
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          [ -f "$APK" ] || { echo "APK missing"; exit 1; }
-
-          KS="$RUNNER_TEMP/debug.keystore"
-          ALIGNED="$RUNNER_TEMP/aligned.apk"
-          SIGNED="$RUNNER_TEMP/signed.apk"
-
-          keytool -genkeypair -noprompt -keystore "$KS" -storepass android -alias androiddebugkey \
-            -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Arkan Debug,O=Arkan,C=YE"
-
-          "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" "$ALIGNED"
-          "$BUILD_TOOLS/apksigner" sign --ks "$KS" --ks-pass pass:android \
-            --ks-key-alias androiddebugkey --key-pass pass:android \
-            --out "$SIGNED" "$ALIGNED"
-          mv -f "$SIGNED" "$APK"
+          test -f "$APK"
           ls -lh "$APK"
-          "$BUILD_TOOLS/apksigner" verify --verbose "$APK"
 
-      - name: Upload APK
+      - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: arkan-yamani-debug-apk
+          name: arkan-time-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
