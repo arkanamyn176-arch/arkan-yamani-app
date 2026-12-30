@@ -1,0 +1,176 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #060608;
+  --bg-surface: #0b0b0f;
+  --bg-panel: rgba(16, 16, 22, 0.78);
+  --bg-panel-solid: #111117;
+  --bg-hover: rgba(255, 255, 255, 0.045);
+  --border-subtle: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  /* Customizable Accent Palette (defaults to ARKAN Crimson) */
+  --accent: #dc2626;
+  --accent-hover: #ef4444;
+  --accent-soft: rgba(220, 38, 38, 0.14);
+  --accent-border: rgba(220, 38, 38, 0.34);
+  --accent-glow: rgba(220, 38, 38, 0.22);
+  --accent-contrast: #ffffff;
+
+  /* Semantic Status */
+  --status-ok: #10b981;
+  --status-ok-soft: rgba(16, 185, 129, 0.12);
+  --status-warn: #f59e0b;
+  --status-warn-soft: rgba(245, 158, 11, 0.12);
+  --status-err: #ef4444;
+  --status-err-soft: rgba(239, 68, 68, 0.12);
+  --status-info: #3b82f6;
+  --status-info-soft: rgba(59, 130, 246, 0.12);
+
+  --font-display: "Cairo", "Plus Jakarta Sans", sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Accent Theme Presets */
+[data-accent="crimson"] {
+  --accent: #dc2626;
+  --accent-hover: #ef4444;
+  --accent-soft: rgba(220, 38, 38, 0.14);
+  --accent-border: rgba(220, 38, 38, 0.36);
+  --accent-glow: rgba(220, 38, 38, 0.24);
+}
+[data-accent="amber"] {
+  --accent: #d97706;
+  --accent-hover: #f59e0b;
+  --accent-soft: rgba(217, 119, 6, 0.14);
+  --accent-border: rgba(217, 119, 6, 0.36);
+  --accent-glow: rgba(217, 119, 6, 0.24);
+}
+[data-accent="emerald"] {
+  --accent: #059669;
+  --accent-hover: #10b981;
+  --accent-soft: rgba(5, 150, 105, 0.14);
+  --accent-border: rgba(5, 150, 105, 0.36);
+  --accent-glow: rgba(5, 150, 105, 0.24);
+}
+[data-accent="steel"] {
+  --accent: #2563eb;
+  --accent-hover: #3b82f6;
+  --accent-soft: rgba(37, 99, 235, 0.14);
+  --accent-border: rgba(37, 99, 235, 0.36);
+  --accent-glow: rgba(37, 99, 235, 0.24);
+}
+[data-accent="titanium"] {
+  --accent: #d4d4d8;
+  --accent-hover: #f4f4f5;
+  --accent-soft: rgba(212, 212, 216, 0.12);
+  --accent-border: rgba(212, 212, 216, 0.3);
+  --accent-glow: rgba(212, 212, 216, 0.16);
+  --accent-contrast: #09090b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+html[lang="en"] {
+  --font-display: "Plus Jakarta Sans", "Cairo", sans-serif;
+  --font-body: "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Luxury Obsidian Glass Surface (Single Elevation Depth) */
+.glass-panel {
+  background: var(--bg-panel);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-subtle);
+}
+
+.glass-panel-solid {
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-subtle);
+}
+
+.ambient-backdrop {
+  background:
+    radial-gradient(640px 420px at 85% -8%, var(--accent-glow), transparent 65%),
+    radial-gradient(520px 360px at 10% 105%, rgba(255, 255, 255, 0.03), transparent 70%),
+    var(--bg-canvas);
+}
+
+[dir="ltr"] .ambient-backdrop {
+  background:
+    radial-gradient(640px 420px at 15% -8%, var(--accent-glow), transparent 65%),
+    radial-gradient(520px 360px at 90% 105%, rgba(255, 255, 255, 0.03), transparent 70%),
+    var(--bg-canvas);
+}
+
+/* Subtle Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-view-in {
+  animation: viewFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-view-in {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

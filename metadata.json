@@ -1,0 +1,6 @@
+{
+  "name": "ARKAN ROOT",
+  "description": "Ultimate Android Root Management System — unified control suite for Magisk, KernelSU, and KernelSU Next with module conflict detection, system explorer, terminal, recovery, and Gemini AI diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
