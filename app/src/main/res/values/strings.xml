@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Arkan Player</string>
+    <string name="open_url">تشغيل رابط مباشر</string>
+    <string name="pick_srt">ترجمة SRT</string>
+    <string name="speed">السرعة</string>
+    <string name="pip">صورة داخل صورة</string>
+    <string name="no_videos">لا توجد فيديوهات أو لم يتم منح صلاحية الوصول</string>
+</resources>

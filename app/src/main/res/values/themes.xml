@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.ArkanPlayer" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#B6FF00</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="android:statusBarColor">#0D0E12</item>
+        <item name="android:windowBackground">#0D0E12</item>
+    </style>
+
+    <style name="Theme.ArkanPlayer.Fullscreen" parent="Theme.ArkanPlayer">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">#000000</item>
+    </style>
+</resources>
