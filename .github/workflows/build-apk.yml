@@ -114,6 +114,7 @@ jobs:
           }
           dependencies {
             implementation("androidx.appcompat:appcompat:1.7.0")
+            implementation("androidx.webkit:webkit:1.11.0")
           }
           CFG
 
@@ -148,10 +149,13 @@ jobs:
 
           import android.annotation.SuppressLint
           import android.os.Bundle
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebResourceResponse
           import android.webkit.WebSettings
           import android.webkit.WebView
           import android.webkit.WebViewClient
           import androidx.appcompat.app.AppCompatActivity
+          import androidx.webkit.WebViewAssetLoader
 
           class MainActivity : AppCompatActivity() {
             private lateinit var webView: WebView
@@ -159,13 +163,23 @@ jobs:
             @SuppressLint("SetJavaScriptEnabled")
             override fun onCreate(savedInstanceState: Bundle?) {
               super.onCreate(savedInstanceState)
+              val assetLoader = WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+                .build()
+
               webView = WebView(this).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.databaseEnabled = true
                 settings.cacheMode = WebSettings.LOAD_DEFAULT
-                settings.allowFileAccess = true
-                webViewClient = WebViewClient()
-                loadUrl("file:///android_asset/www/index.html")
+                settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                webViewClient = object : WebViewClient() {
+                  override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest
+                  ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+                }
+                loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
               }
               setContentView(webView)
             }
