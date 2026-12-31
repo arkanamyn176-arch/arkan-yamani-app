@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">أركان تايم</string>
+    <string name="new_project">مشروع جديد</string>
+    <string name="export">تصدير</string>
+    <string name="split">قص</string>
+    <string name="delete">حذف</string>
+    <string name="speed">سرعة</string>
+    <string name="audio">صوت</string>
+    <string name="text">نص</string>
+    <string name="filters">فلاتر</string>
+    <string name="aspect_ratio">نسبة الأبعاد</string>
+    <string name="subtitles_srt">ترجمة SRT</string>
+</resources>

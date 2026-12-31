@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="arkan_bg">#0B0B0F</color>
+    <color name="arkan_surface">#15151D</color>
+    <color name="arkan_accent">#00E5CC</color>
+
+    <style name="Theme.ArkanTime" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/arkan_bg</item>
+        <item name="android:statusBarColor">@color/arkan_bg</item>
+        <item name="android:navigationBarColor">@color/arkan_bg</item>
+        <item name="android:colorAccent">@color/arkan_accent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
