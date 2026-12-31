@@ -1,48 +1,155 @@
-name: Build Arkan Time APK
+name: Build ARKAN ROOT APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [ "main" ]
-  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout project
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Build Vite bundle
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+      - name: Setup Java & Android SDK
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: "temurin"
           java-version: "17"
+      - uses: android-actions/setup-android@v3
 
-      - name: Setup Android SDK packages
+      - name: Scaffold WebView Android wrapper
         run: |
-          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          mkdir -p android-wrapper/app/src/main/java/com/arkan/root
+          mkdir -p android-wrapper/app/src/main/res/values
+          mkdir -p android-wrapper/app/src/main/assets/www
+          cp -r dist/* android-wrapper/app/src/main/assets/www/
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
+          cat <<'CFG' > android-wrapper/settings.gradle.kts
+          rootProject.name = "ArkanRootWrapper"
+          include(":app")
+          CFG
+
+          cat <<'CFG' > android-wrapper/build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          CFG
+
+          cat <<'CFG' > android-wrapper/app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.arkan.root"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.arkan.root"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0.0"
+              }
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          dependencies {
+              implementation("androidx.appcompat:appcompat:1.7.0")
+          }
+          CFG
+
+          cat <<'CFG' > android-wrapper/app/src/main/AndroidManifest.xml
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application
+                  android:label="ARKAN ROOT"
+                  android:usesCleartextTraffic="false"
+                  android:theme="@style/Theme.AppCompat.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          CFG
+
+          cat <<'CFG' > android-wrapper/app/src/main/res/values/strings.xml
+          <resources>
+              <string name="app_name">ARKAN ROOT</string>
+          </resources>
+          CFG
+
+          cat <<'CFG' > android-wrapper/app/src/main/java/com/arkan/root/MainActivity.kt
+          package com.arkan.root
+
+          import android.annotation.SuppressLint
+          import android.os.Bundle
+          import android.webkit.WebSettings
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.appcompat.app.AppCompatActivity
+
+          class MainActivity : AppCompatActivity() {
+              private lateinit var webView: WebView
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  webView = WebView(this).apply {
+                      settings.javaScriptEnabled = true
+                      settings.domStorageEnabled = true
+                      settings.cacheMode = WebSettings.LOAD_DEFAULT
+                      settings.allowFileAccess = true
+                      webViewClient = WebViewClient()
+                      loadUrl("file:///android_asset/www/index.html")
+                  }
+                  setContentView(webView)
+              }
+
+              @Deprecated("Deprecated in Java")
+              override fun onBackPressed() {
+                  if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+              }
+          }
+          CFG
 
       - name: Build Debug APK
-        run: gradle --no-daemon :app:assembleDebug --stacktrace
-
-      - name: Verify APK output
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -f "$APK"
-          ls -lh "$APK"
+          cd android-wrapper
+          gradle assembleDebug --no-daemon
 
-      - name: Upload Debug APK artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: arkan-time-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
+          name: arkan-root-debug-apk
+          path: android-wrapper/app/build/outputs/apk/debug/app-debug.apk
