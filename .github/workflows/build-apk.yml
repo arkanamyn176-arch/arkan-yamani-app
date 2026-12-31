@@ -19,7 +19,7 @@ jobs:
 
       - name: Build Vite bundle
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npm run lint
           npm run build
 
