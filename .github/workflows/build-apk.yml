@@ -158,7 +158,28 @@ jobs:
       - name: Build Debug APK
         run: |
           cd android-wrapper
-          gradle assembleDebug --no-daemon
+          cat > settings.gradle.kts <<'EOF'
+pluginManagement {
+  repositories {
+    google()
+    mavenCentral()
+    gradlePluginPortal()
+  }
+}
+dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+  repositories {
+    google()
+    mavenCentral()
+  }
+}
+rootProject.name = "android-wrapper"
+EOF
+if [ ! -x /tmp/gradle-8.7/bin/gradle ]; then
+  curl -fsSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle-8.7.zip
+  unzip -qo /tmp/gradle-8.7.zip -d /tmp
+fi
+/tmp/gradle-8.7/bin/gradle assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
