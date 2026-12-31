@@ -20,7 +20,7 @@ jobs:
 
       - name: Build Vite bundle
         run: |
-          npm ci
+          npm install
           npm run lint
           npm run build
 
