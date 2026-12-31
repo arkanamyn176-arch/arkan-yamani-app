@@ -113,7 +113,7 @@ export function DashboardView({
 
         <div className="lg:col-span-5 relative min-h-[220px] lg:min-h-0 bg-black overflow-hidden">
           <img
-            src="/assets/arkan-banner.jpg"
+            src="./assets/arkan-banner.jpg"
             alt="ARKAN ROOT Obsidian Crimson Shield"
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover object-center"

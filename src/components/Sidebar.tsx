@@ -72,7 +72,7 @@ export function Sidebar({
         >
           <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-black">
             <img
-              src="/assets/arkan-shield.jpg"
+              src="./assets/arkan-shield.jpg"
               alt="ARKAN ROOT Shield Emblem"
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
