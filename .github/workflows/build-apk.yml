@@ -93,7 +93,7 @@ jobs:
             namespace = "com.arkan.root"
             compileSdk = 34
             defaultConfig {
-              applicationId = "com.arkan.root"
+              applicationId = "com.arkan.root.app"
               minSdk = 24
               targetSdk = 34
               versionCode = 1
